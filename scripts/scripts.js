@@ -4,6 +4,15 @@ let board = [];
 let score = 0;
 let waitingForAnimation = false;
 
+function restartGame() {
+    board = Array(4).fill().map(() => Array(4).fill(0));
+    score = 0;
+    document.getElementById('score').textContent = 0;
+    addNewTile();
+    addNewTile();
+    renderBoard();
+}
+
 function initGame() {
     // Create grid cells
     for (let i = 0; i < 4; i++) {
@@ -219,6 +228,9 @@ async function move(direction) {
                     gameContainer.appendChild(tile);
                 }
                 updateScore(totalPoints);
+                if (isGameOver()) {
+                    setTimeout(() => alert('Game Over!'), 500);
+                }
                 waitingForAnimation = false;
                 resolve();
             }, 150);
@@ -267,109 +279,32 @@ function handleSwipe() {
     }
 }
 
-document.getElementById('settings-button').addEventListener('click', () => {
-    document.getElementById('settings-modal').style.display = 'block';
-});
 
-document.getElementById('close-settings').addEventListener('click', () => {
-    document.getElementById('settings-modal').style.display = 'none';
-});
+document.getElementById('new-game-button').addEventListener('click', restartGame);
 
-document.getElementById('color-picker').addEventListener('input', (e) => {
-    document.getElementById('game-container').style.backgroundColor = e.target.value;
-});
-
-document.getElementById('background-picker').addEventListener('input', (e) => {
-    document.body.style.backgroundColor = e.target.value;
-});
-
-document.getElementById('animation-select').addEventListener('change', (e) => {
-    const animation = e.target.value;
-    document.body.className = ''; // Reset any existing animation classes
-    removeSnowflakes();
-    removeRaindrops();
-    removeLeaves();
-    if (animation !== 'none') {
-        document.body.classList.add(animation);
-        if (animation === 'falling-snow') {
-            createSnowflakes();
-        } else if (animation === 'falling-rain') {
-            createRaindrops();
-        } else if (animation === 'falling-leaves') {
-            createLeaves();
+function isGameOver() {
+    // Check for empty cells
+    for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 4; j++) {
+            if (board[i][j] === 0) {
+                return false;
+            }
         }
     }
-});
 
-document.getElementById('animation-speed').addEventListener('input', (e) => {
-    const speed = e.target.value;
-    document.documentElement.style.setProperty('--animation-speed', `${speed}s`);
-});
-
-function createSnowflakes() {
-    const snowflakeContainer = document.createElement('div');
-    snowflakeContainer.id = 'snowflake-container';
-    snowflakeContainer.className = 'animation-container';
-    document.body.appendChild(snowflakeContainer);
-
-    for (let i = 0; i < 100; i++) {
-        const snowflake = document.createElement('div');
-        snowflake.className = 'snowflake';
-        snowflake.style.left = `${Math.random() * 100}vw`;
-        snowflake.style.animationDuration = `${Math.random() * 3 + 2}s`;
-        snowflakeContainer.appendChild(snowflake);
+    // Check for possible merges
+    for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 4; j++) {
+            if (j < 3 && board[i][j] === board[i][j + 1]) {
+                return false;
+            }
+            if (i < 3 && board[i][j] === board[i + 1][j]) {
+                return false;
+            }
+        }
     }
-}
 
-function removeSnowflakes() {
-    const snowflakeContainer = document.getElementById('snowflake-container');
-    if (snowflakeContainer) {
-        snowflakeContainer.remove();
-    }
-}
-
-function createRaindrops() {
-    const raindropContainer = document.createElement('div');
-    raindropContainer.id = 'raindrop-container';
-    raindropContainer.className = 'animation-container';
-    document.body.appendChild(raindropContainer);
-
-    for (let i = 0; i < 100; i++) {
-        const raindrop = document.createElement('div');
-        raindrop.className = 'raindrop';
-        raindrop.style.left = `${Math.random() * 100}vw`;
-        raindrop.style.animationDuration = `${Math.random() * 2 + 1}s`;
-        raindropContainer.appendChild(raindrop);
-    }
-}
-
-function removeRaindrops() {
-    const raindropContainer = document.getElementById('raindrop-container');
-    if (raindropContainer) {
-        raindropContainer.remove();
-    }
-}
-
-function createLeaves() {
-    const leafContainer = document.createElement('div');
-    leafContainer.id = 'leaf-container';
-    leafContainer.className = 'animation-container';
-    document.body.appendChild(leafContainer);
-
-    for (let i = 0; i < 50; i++) {
-        const leaf = document.createElement('div');
-        leaf.className = 'leaf';
-        leaf.style.left = `${Math.random() * 100}vw`;
-        leaf.style.animationDuration = `${Math.random() * 5 + 3}s`;
-        leafContainer.appendChild(leaf);
-    }
-}
-
-function removeLeaves() {
-    const leafContainer = document.getElementById('leaf-container');
-    if (leafContainer) {
-        leafContainer.remove();
-    }
+    return true;
 }
 
 initGame();
